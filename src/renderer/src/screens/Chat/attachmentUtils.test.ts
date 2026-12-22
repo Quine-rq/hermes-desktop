@@ -255,3 +255,27 @@ describe("filesFromClipboard", () => {
     expect(out).toEqual({ files: [], hasText: false });
   });
 });
+
+// @lat: [[chat-input#Images without a MIME type]]
+it("keeps a real PNG attachable on a remote connection when the file has no MIME", async () => {
+  const bytes = Uint8Array.from(
+    atob(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+    ),
+    (char) => char.charCodeAt(0),
+  );
+  const image = makeFile("capture.png", "", bytes);
+  const invalid = makeFile("renamed.png", "", "not a png");
+  const result = await processFiles([image, invalid], 0, { remoteMode: true });
+  expect(result.attachments).toMatchObject([
+    {
+      name: "capture.png",
+      mime: "image/png",
+      kind: "image",
+      dataUrl: expect.stringMatching(/^data:image\/png;base64,/),
+    },
+  ]);
+  expect(result.errors).toEqual([
+    { code: "remote-mode-binary", filename: "renamed.png" },
+  ]);
+});

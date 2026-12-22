@@ -48,6 +48,10 @@ A rejected file followed by a valid file can still fill the final available atta
 
 [[src/renderer/src/screens/Chat/attachmentUtils.test.ts]] covers an oversized text file followed by a valid text file when one slot remains.
 
+## Images without a MIME type
+
+An untyped image can be attached on a remote connection when its extension and byte signature match. The inferred MIME follows the image through reading and compression. A renamed binary still follows ordinary file handling.
+
 ## Attachment order
 
 Composer attachments can change order by dragging a grip to another chip or pressing an arrow key while a grip has focus.

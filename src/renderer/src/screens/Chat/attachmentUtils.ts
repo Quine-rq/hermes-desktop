@@ -4,6 +4,7 @@ import {
   MAX_IMAGE_INPUT_BYTES,
   MAX_IMAGE_TARGET_BYTES,
   MAX_TEXT_BYTES,
+  getFileExtension,
   isImageMime,
   isTextFile,
 } from "../../../../shared/attachments";
@@ -51,6 +52,44 @@ function readAsText(file: File): Promise<string> {
     reader.onerror = () => reject(reader.error || new Error("read failed"));
     reader.readAsText(file, "utf-8");
   });
+}
+
+/** A platform can omit the MIME of a dropped image. Check the bytes before using its extension. */
+async function inferImageMime(file: File): Promise<string> {
+  const extension = getFileExtension(file.name);
+  if (!["png", "jpg", "jpeg", "gif", "webp"].includes(extension)) return "";
+  const header = await new Promise<Uint8Array>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(new Uint8Array(reader.result as ArrayBuffer));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsArrayBuffer(file.slice(0, 12));
+  });
+  switch (extension) {
+    case "png":
+      return [137, 80, 78, 71, 13, 10, 26, 10].every(
+        (byte, i) => header[i] === byte,
+      )
+        ? "image/png"
+        : "";
+    case "jpg":
+    case "jpeg":
+      return header[0] === 255 && header[1] === 216 && header[2] === 255
+        ? "image/jpeg"
+        : "";
+    case "gif": {
+      const signature = String.fromCharCode(...header.slice(0, 6));
+      return signature === "GIF87a" || signature === "GIF89a"
+        ? "image/gif"
+        : "";
+    }
+    case "webp":
+      return String.fromCharCode(...header.slice(0, 4)) === "RIFF" &&
+        String.fromCharCode(...header.slice(8, 12)) === "WEBP"
+        ? "image/webp"
+        : "";
+    default:
+      return "";
+  }
 }
 
 function readAsBase64(file: File): Promise<string> {
@@ -358,7 +397,7 @@ export async function processFiles(
       continue;
     }
 
-    const mime = file.type || "";
+    const mime = file.type || (await inferImageMime(file).catch(() => ""));
     const name = file.name || "untitled";
 
     if (isImageMime(mime)) {
@@ -370,7 +409,13 @@ export async function processFiles(
         continue;
       }
 
-      let compressedFile: File = file;
+      const imageFile = file.type
+        ? file
+        : new File([file], name, {
+            type: mime,
+            lastModified: file.lastModified,
+          });
+      let compressedFile = imageFile;
       const originalSize = file.size;
       // Skip compression for files already under the gateway-safe target.
       // `compressImageToFit` itself short-circuits but checking here keeps
@@ -379,7 +424,7 @@ export async function processFiles(
       if (file.size > MAX_IMAGE_TARGET_BYTES) {
         try {
           compressedFile = await compressImageToFit(
-            file,
+            imageFile,
             MAX_IMAGE_TARGET_BYTES,
           );
         } catch (err) {
@@ -408,7 +453,7 @@ export async function processFiles(
           // Only set when we actually transcoded — preserves the chip's
           // simple "5.2 MB" display for unmodified attachments and adds
           // the "from N MB" hint only when the user lost some quality.
-          ...(compressedFile !== file ? { originalSize } : {}),
+          ...(compressedFile !== imageFile ? { originalSize } : {}),
         });
       } catch (err) {
         errors.push({
