@@ -90,3 +90,26 @@ it.each([0, 1])(
     }
   },
 );
+
+// @lat: [[desktop-updates#Agent phases#Local update preserves split UTF-8]]
+it("keeps separate UTF-8 boundaries in the update progress log", async () => {
+  const home = mkdtempSync(join(tmpdir(), "hermes-agent-update-unicode-"));
+  vi.stubEnv("HERMES_HOME", home);
+  try {
+    const { runHermesUpdate } = await import("../src/main/installer");
+    const progress = vi.fn();
+    const settled = runHermesUpdate(progress);
+    const chunk = Buffer.from("更新 🌍\n");
+    state.child?.stdout.emit("data", chunk.subarray(0, 2));
+    state.child?.stderr.emit("data", Buffer.from("Checking Agent\n"));
+    state.child?.stdout.emit("data", chunk.subarray(2));
+    state.child?.emit("close", 0);
+    await settled;
+    expect(progress.mock.lastCall?.[0].log).toContain(
+      "Checking Agent\n更新 🌍\n",
+    );
+    expect(progress.mock.lastCall?.[0].log).not.toContain("\uFFFD");
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});

@@ -132,6 +132,10 @@ The actual update callback still reports a failing SSH operation when no progres
 
 The actual local updater receives synthetic child output and exit events; running and failed commands never turn their phase into measured completion.
 
+### Local update preserves split UTF-8
+
+The Local Agent update decodes stdout and stderr separately and flushes buffered bytes when the process closes. A multibyte character split across writes appears intact in the progress log.
+
 ## Stable and beta release channels
 
 Two GitHub Actions workflows publish builds; only the stable channel reaches end users' auto-update, so a beta can be tested without risking their devices.

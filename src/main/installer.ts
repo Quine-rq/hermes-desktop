@@ -1,3 +1,4 @@
+import { StringDecoder } from "string_decoder";
 import type { InstallProgress } from "../shared/update-progress";
 export type { InstallProgress } from "../shared/update-progress";
 import { verifiedWindowsInstallerScript } from "./installer-windows-download";
@@ -848,15 +849,17 @@ export async function runHermesUpdate(
       ...HIDDEN_SUBPROCESS_OPTIONS,
     });
 
-    proc.stdout?.on("data", (data: Buffer) => {
-      emit(stripAnsi(data.toString()));
-    });
-
-    proc.stderr?.on("data", (data: Buffer) => {
-      emit(stripAnsi(data.toString()));
-    });
+    const stdout = new StringDecoder("utf8");
+    const stderr = new StringDecoder("utf8");
+    const emitDecoded = (text: string): void => {
+      if (text) emit(stripAnsi(text));
+    };
+    proc.stdout?.on("data", (data: Buffer) => emitDecoded(stdout.write(data)));
+    proc.stderr?.on("data", (data: Buffer) => emitDecoded(stderr.write(data)));
 
     proc.on("close", (code) => {
+      emitDecoded(stdout.end());
+      emitDecoded(stderr.end());
       if (code === 0) {
         refreshHermesRuntime();
         if (!canInvokeHermesCli()) {
