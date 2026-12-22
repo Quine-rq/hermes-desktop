@@ -4,12 +4,6 @@ The Schedules screen presents Hermes cron jobs consistently across local files, 
 
 Jobs explicitly marked `completed` keep that terminal state even though Hermes also disables them. Other disabled jobs are normalized as paused by [[src/main/cronjobs.ts#listCronJobs]]. Named-profile SSH lists use [[src/main/cronjobs.ts#parseCronListOutput]] and mark completed jobs disabled too, so active-only lists exclude terminal jobs across transports.
 
-## Create dialog feedback
-
-The schedule editor displays create errors beside its actions and keeps the draft available for retry. The creation result belongs to the dialog that submitted it.
-
-If the user dismisses the editor before a reply, success still refreshes the list and failure stays visible on the Schedules page. Neither result clears or closes a newly opened draft.
-
 ## Remote dashboard requests
 
 Direct remote schedules use the shared OAuth or token boundary and the selected profile. Legacy gateway fallback keeps the original connection and credentials, with named profiles routed through the gateway profile prefix.
@@ -285,6 +279,12 @@ Private settings changed while a real proxy discovery reply is pending revoke th
 Local and named-profile SSH job creation pass schedule and prompt after an option delimiter. A prompt such as `--help` remains task text instead of producing a false successful help exit.
 
 [[src/main/cronjobs.ts#createCronJob]] places name and delivery options before the delimiter. [[tests/cronjobs.test.ts]] always asserts captured argument arrays for option-looking prompts. When Python is available, additional argparse execution verifies the same contract; only those execution checks skip when Python is absent.
+
+## Create dialog feedback
+
+The schedule editor displays create errors beside its actions and keeps the draft available for retry. The creation result belongs to the dialog that submitted it.
+
+If the user dismisses the editor before a reply, success still refreshes the list and failure stays visible on the Schedules page. Neither result clears or closes a newly opened draft.
 
 ## Unicode history limits
 
