@@ -145,7 +145,7 @@ function Schedules({
     if (frequency === "custom") return customCron.trim().length > 0;
     if (frequency === "minutes") return parseInt(minutesInterval) > 0;
     if (frequency === "hourly") return parseInt(hourlyInterval) > 0;
-    return true;
+    return (frequency === "daily" ? dailyTime : weeklyTime) !== "";
   }
 
   async function handleCreate(): Promise<void> {

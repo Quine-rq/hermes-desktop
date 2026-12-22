@@ -4,6 +4,10 @@ The Schedules screen presents Hermes cron jobs consistently across local files, 
 
 Jobs explicitly marked `completed` keep that terminal state even though Hermes also disables them. Other disabled jobs are normalized as paused by [[src/main/cronjobs.ts#listCronJobs]]. Named-profile SSH lists use [[src/main/cronjobs.ts#parseCronListOutput]] and mark completed jobs disabled too, so active-only lists exclude terminal jobs across transports.
 
+## Cleared execution time
+
+Daily and Weekly schedules require an execution time. Clearing the time disables Create until the user enters a valid time again, so the renderer never submits an incomplete cron expression.
+
 ## Remote dashboard requests
 
 Direct remote schedules use the shared OAuth or token boundary and the selected profile. Legacy gateway fallback keeps the original connection and credentials, with named profiles routed through the gateway profile prefix.
