@@ -11,6 +11,7 @@ export default {
   sourcesSelected: "{{count}} sources",
   filterEmpty: "No sessions match these filters",
   filterEmptyHint: "Choose another session type or clear the source filter",
+  searchFailed: "Search failed. Check the connection and try again.",
   noResults: "No results found",
   noResultsHint: "Try different search terms",
   empty: "No sessions yet",

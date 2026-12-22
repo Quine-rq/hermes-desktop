@@ -1,6 +1,7 @@
 export default {
   title: "会话",
   searchPlaceholder: "搜索会话...",
+  searchFailed: "搜索失败。请检查连接后重新搜索。",
   noResults: "未找到结果",
   noResultsHint: "试试其他搜索词",
   empty: "还没有会话",

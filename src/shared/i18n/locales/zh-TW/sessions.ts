@@ -1,6 +1,7 @@
 export default {
   title: "工作階段",
   searchPlaceholder: "搜尋工作階段...",
+  searchFailed: "搜尋失敗。請檢查連線後重新搜尋。",
   noResults: "找不到結果",
   noResultsHint: "試試其他搜尋詞",
   empty: "還沒有工作階段",

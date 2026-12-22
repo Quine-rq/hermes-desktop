@@ -1230,3 +1230,49 @@ it("releases loading when deletion supersedes a visibility reload", async () => 
     expect(view.container.querySelector(".sessions-loading")).toBeNull(),
   );
 });
+
+// @lat: [[connections#Test specifications#Connection-explicit session browsing#Failed search resets the displayed results]]
+it("clears previous hits and reports a failed current search", async () => {
+  vi.useFakeTimers();
+  try {
+    const api = installHermesAPI();
+    api.searchSessions
+      .mockResolvedValueOnce([
+        sessionSearchResult("Earlier result", "Old match"),
+      ])
+      .mockRejectedValueOnce(new Error("Search connection lost"))
+      .mockResolvedValueOnce([
+        sessionSearchResult("Recovered result", "New match"),
+      ]);
+    render(<Sessions {...baseProps} visible />);
+    const input = screen.getByPlaceholderText("sessions.searchPlaceholder");
+    const search = async (value: string): Promise<void> => {
+      fireEvent.change(input, { target: { value } });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(350);
+      });
+    };
+
+    await search("old");
+    expect(screen.getByText("Earlier result")).toBeVisible();
+    await search("lost");
+    expect(screen.queryByText("Earlier result")).not.toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "sessions.searchFailed",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "common.retry" }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(350);
+    });
+    expect(api.searchSessions).toHaveBeenLastCalledWith(
+      "lost",
+      undefined,
+      "connection-one",
+      "work",
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByText("Recovered result")).toBeVisible();
+  } finally {
+    vi.useRealTimers();
+  }
+});

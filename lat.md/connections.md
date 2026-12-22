@@ -163,6 +163,10 @@ Remote profile-list requests send the selected profile to the Agent dashboard in
 
 Local cache synchronization reads the selected profile database, writes that profile's desktop cache, and cannot leak the default profile's sessions into the result.
 
+#### Failed search resets the displayed results
+
+When a search rejects, Sessions removes the previous query's results, shows a localized error and lets the user retry the current query. A search result or error from an obsolete request cannot update the current view.
+
 #### Suppresses stale rename failures
 
 A rename rejected after switching connection or profile cannot show an error notification or alter the new browser's rows, because the discarded browser no longer owns a current rename context.

@@ -378,6 +378,8 @@ function ScopedSessions({
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
+  const [searchFailed, setSearchFailed] = useState(false);
+  const [searchRetry, setSearchRetry] = useState(0);
   const [isSearching, setIsSearching] = useState(false);
   const [sessionTypeFilter, setSessionTypeFilter] = useState<SessionTypeFilter>(
     storedSessionTypeFilter,
@@ -774,6 +776,7 @@ function ScopedSessions({
   useEffect(() => {
     if (searchTimer.current) clearTimeout(searchTimer.current);
     const query = searchQuery.trim();
+    setSearchFailed(false);
     if (!query) {
       searchRequestId.current += 1;
       setSearchResults([]);
@@ -797,6 +800,10 @@ function ScopedSessions({
         );
         if (searchRequestId.current !== requestId) return;
         setSearchResults(results);
+      } catch {
+        if (searchRequestId.current !== requestId) return;
+        setSearchResults([]);
+        setSearchFailed(true);
       } finally {
         if (searchRequestId.current === requestId) {
           setIsSearching(false);
@@ -804,9 +811,10 @@ function ScopedSessions({
       }
     }, 300);
     return () => {
+      searchRequestId.current += 1;
       if (searchTimer.current) clearTimeout(searchTimer.current);
     };
-  }, [connectionId, profile, searchQuery]);
+  }, [connectionId, profile, searchQuery, searchRetry]);
 
   const isShowingSearch = searchQuery.trim().length > 0;
   const sourceOptions = useMemo(
@@ -1007,6 +1015,17 @@ function ScopedSessions({
         isSearching ? (
           <div className="sessions-loading">
             <OrbLoader state="searching" size={64} />
+          </div>
+        ) : searchFailed ? (
+          <div className="sessions-empty" role="alert">
+            <p className="sessions-empty-text">{t("sessions.searchFailed")}</p>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setSearchRetry((retry) => retry + 1)}
+            >
+              {t("common.retry")}
+            </button>
           </div>
         ) : filteredSearchResults.length === 0 ? (
           <div className="sessions-empty">
