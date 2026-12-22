@@ -312,3 +312,18 @@ it.each(["slider", "img", "button"] as const)(
     expect(control).toHaveFocus();
   },
 );
+
+// @lat: [[chat-input#Editing recalled messages]]
+it("keeps an edited recalled message when ArrowDown leaves history", async () => {
+  const { textarea } = renderInput();
+  fireEvent.change(textarea, { target: { value: "earlier message" } });
+  await act(async () => {
+    fireEvent.keyDown(textarea, { key: "Enter" });
+  });
+  fireEvent.change(textarea, { target: { value: "draft before recall" } });
+  fireEvent.keyDown(textarea, { key: "ArrowUp" });
+  expect(textarea).toHaveValue("earlier message");
+  fireEvent.change(textarea, { target: { value: "edited earlier message" } });
+  expect(fireEvent.keyDown(textarea, { key: "ArrowDown" })).toBe(true);
+  expect(textarea).toHaveValue("edited earlier message");
+});

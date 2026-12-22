@@ -68,6 +68,10 @@ The grip uses the shared inset keyboard focus treatment, with increased contrast
 
 Dropping an operating-system file over an attachment chip reaches the outer file-drop handler without reordering staged files.
 
+## Editing recalled messages
+
+Arrow Down restores the saved draft while the user is browsing prompt history. Editing the recalled text starts a new draft, so the next arrow key uses normal textarea navigation without replacing the edit.
+
 ## Submission acknowledgement
 
 Plain sends, side questions and slash actions with a user bubble release their draft when it appears. Other submissions clear on acceptance. Pre-dispatch refusals preserve text and files.

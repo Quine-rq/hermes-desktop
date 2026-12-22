@@ -18,6 +18,7 @@ interface UseInputHistoryResult {
   isNavigating: () => boolean;
   /** Number of entries — used to decide whether ArrowUp should engage. */
   size: () => number;
+  stopNavigation: () => void;
 }
 
 /**
@@ -33,11 +34,18 @@ export function useInputHistory({
   const indexRef = useRef(-1);
   const draftRef = useRef("");
 
-  const push = useCallback((text: string) => {
-    setHistory((prev) => [...prev, text]);
+  const stopNavigation = useCallback(() => {
     indexRef.current = -1;
     draftRef.current = "";
   }, []);
+
+  const push = useCallback(
+    (text: string) => {
+      setHistory((prev) => [...prev, text]);
+      stopNavigation();
+    },
+    [stopNavigation],
+  );
 
   const recallPrev = useCallback((): boolean => {
     if (history.length === 0) return false;
@@ -65,5 +73,5 @@ export function useInputHistory({
   const isNavigating = useCallback(() => indexRef.current !== -1, []);
   const size = useCallback(() => history.length, [history.length]);
 
-  return { push, recallPrev, recallNext, isNavigating, size };
+  return { push, recallPrev, recallNext, isNavigating, size, stopNavigation };
 }

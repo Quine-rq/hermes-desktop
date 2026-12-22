@@ -550,6 +550,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
       e: React.ChangeEvent<HTMLTextAreaElement>,
     ): void {
       const value = e.target.value;
+      history.stopNavigation();
       setInput(value);
       // Height is handled by the useLayoutEffect on `input` above.
 
