@@ -13,9 +13,9 @@ function isAppLocale(value: unknown): value is AppLocale {
   return typeof value === "string" && APP_LOCALES.includes(value as AppLocale);
 }
 
-function readSavedLocale(): AppLocale | undefined {
+export function getSavedAppLocale(): AppLocale | null {
   const value = readDesktopConfig()[DESKTOP_LOCALE_KEY];
-  return isAppLocale(value) ? value : undefined;
+  return isAppLocale(value) ? value : null;
 }
 
 function writeSavedLocale(locale: AppLocale): void {
@@ -24,13 +24,13 @@ function writeSavedLocale(locale: AppLocale): void {
   writeDesktopConfig(data);
 }
 
-const savedLocale = readSavedLocale();
+const savedLocale = getSavedAppLocale();
 if (savedLocale) {
   setSharedLocale(savedLocale);
 }
 
 export function getAppLocale(): AppLocale {
-  return readSavedLocale() || getSharedLocale() || DEFAULT_ACTIVE_LOCALE;
+  return getSavedAppLocale() || getSharedLocale() || DEFAULT_ACTIVE_LOCALE;
 }
 
 export function setAppLocale(

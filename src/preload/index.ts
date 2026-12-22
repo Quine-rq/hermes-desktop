@@ -399,7 +399,7 @@ const hermesAPI = {
     return () => ipcRenderer.removeListener("agent-sync-updated", handler);
   },
 
-  getLocale: (): Promise<AppLocale> => ipcRenderer.invoke("get-locale"),
+  getLocale: (): Promise<AppLocale | null> => ipcRenderer.invoke("get-locale"),
   setLocale: (locale: AppLocale): Promise<AppLocale> =>
     ipcRenderer.invoke("set-locale", locale),
 

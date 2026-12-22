@@ -44,7 +44,7 @@ export function I18nProvider({
 }: {
   children: React.ReactNode;
 }): React.JSX.Element {
-  const [locale, setLocaleState] = useState<AppLocale>(initialLocale);
+  const [locale, setLocaleState] = useState<AppLocale>(readStoredLocale);
   const [mainLocaleLoaded, setMainLocaleLoaded] = useState(
     () => !window.hermesAPI?.getLocale,
   );

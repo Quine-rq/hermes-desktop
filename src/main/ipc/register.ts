@@ -459,7 +459,7 @@ import {
   listClaw3dHqTasks as kanbanListClaw3dHqTasks,
   type CreateTaskInput,
 } from "../kanban";
-import { getAppLocale, setAppLocale } from "../locale";
+import { getSavedAppLocale, setAppLocale } from "../locale";
 import {
   sshListInstalledSkills,
   sshGetSkillContent,
@@ -1263,7 +1263,7 @@ export function registerIpcHandlers(context: IpcContext): void {
   );
 
   // Configuration (profile-aware)
-  ipcMain.handle("get-locale", () => getAppLocale());
+  ipcMain.handle("get-locale", () => getSavedAppLocale());
   ipcMain.handle("set-locale", (_event, locale: AppLocale) =>
     setAppLocale(locale, notifyLocaleChanged),
   );

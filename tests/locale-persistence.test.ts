@@ -44,4 +44,14 @@ describe("app locale persistence", () => {
 
     expect(secondRun.getAppLocale()).toBe("es");
   }, 30000);
+
+  it("distinguishes a missing choice from explicitly saved English", async () => {
+    const desktop = await loadLocaleModule();
+
+    expect(desktop.getAppLocale()).toBe("en");
+    expect(desktop.getSavedAppLocale()).toBeNull();
+
+    desktop.setAppLocale("en");
+    expect(desktop.getSavedAppLocale()).toBe("en");
+  }, 30000);
 });

@@ -70,6 +70,12 @@ The main process rebuilds the application menu after a locale change is saved. S
 
 The startup menu callback is shared with the locale IPC handler. The menu test changes the saved locale from English to Belarusian and back and verifies the translated label at each step.
 
+#### Legacy renderer locale
+
+Startup restores the locale saved in desktop config when present. With no saved desktop locale, the renderer keeps its existing valid local preference and synchronizes it to the main process.
+
+[[src/main/locale.ts#getSavedAppLocale]] returns an absent value to the locale IPC when desktop config has no valid choice. This distinguishes an absent preference from explicitly saved English. Main-process consumers still have an effective locale through [[src/main/locale.ts#getAppLocale]].
+
 ### Application menu zoom shortcuts
 
 The View menu maps `CmdOrCtrl+=` to zoom in, `CmdOrCtrl+-` to zoom out, and `CmdOrCtrl+0` to reset zoom, using Command on macOS and Control elsewhere.

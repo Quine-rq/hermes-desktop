@@ -147,6 +147,42 @@ describe("I18nProvider", () => {
     expect(await screen.findByText("Bienvenido a Hermes")).toBeInTheDocument();
   });
 
+  // @lat: [[main-process#App Chrome Helpers#Application menu locale#Legacy renderer locale]]
+  it("restores the renderer's saved choice when desktop config has no saved locale", async () => {
+    localStorage.setItem("hermes-locale", "zh-CN");
+    getLocale.mockResolvedValue(null);
+
+    await act(async () => {
+      render(
+        <I18nProvider>
+          <Probe />
+        </I18nProvider>,
+      );
+    });
+
+    expect(document.documentElement).toHaveAttribute("lang", "zh-CN");
+    expect(localStorage.getItem("hermes-locale")).toBe("zh-CN");
+    expect(setLocale).toHaveBeenLastCalledWith("zh-CN");
+    expect(setLocale).not.toHaveBeenCalledWith("en");
+  });
+
+  it("honors an explicitly saved English choice over an older renderer locale", async () => {
+    localStorage.setItem("hermes-locale", "zh-CN");
+    getLocale.mockResolvedValue("en");
+
+    await act(async () => {
+      render(
+        <I18nProvider>
+          <Probe />
+        </I18nProvider>,
+      );
+    });
+
+    expect(document.documentElement).toHaveAttribute("lang", "en");
+    expect(localStorage.getItem("hermes-locale")).toBe("en");
+    expect(setLocale).toHaveBeenCalledExactlyOnceWith("en");
+  });
+
   // @lat: [[rtl-chat#Persian locale#Persisted Persian startup]]
   it("restores a persisted main-process Persian locale without overwriting it with English", async () => {
     getLocale.mockResolvedValue("fa");

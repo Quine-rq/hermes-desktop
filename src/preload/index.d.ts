@@ -414,7 +414,7 @@ interface HermesAPI {
     callback: (result: AgentSyncResult) => void,
   ) => () => void;
 
-  getLocale: () => Promise<AppLocale>;
+  getLocale: () => Promise<AppLocale | null>;
   setLocale: (locale: AppLocale) => Promise<AppLocale>;
 
   // Configuration (profile-aware)
