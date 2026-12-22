@@ -602,3 +602,20 @@ describe("cleanLeakedToolTags", () => {
     expect(cleanLeakedToolTags(text)).toBe(text);
   });
 });
+
+// @lat: [[chat-media#Artifact examples in fenced code]]
+it.each(["```", "~~~"])(
+  "keeps artifact examples inside a %s fence as code",
+  (fence) => {
+    const content = [
+      fence + "text",
+      "Saved to: `/tmp/example.png`",
+      "`/tmp/standalone.png`",
+      "MEDIA:/tmp/example.pdf",
+      fence,
+    ].join("\n");
+    expect(parseMediaTokens(content)).toEqual([
+      { type: "text", value: content, start: 0 },
+    ]);
+  },
+);

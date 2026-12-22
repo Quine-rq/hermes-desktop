@@ -175,19 +175,41 @@ function markdownDestination(raw: string): string {
     : trimmed;
 }
 
-/** Char ranges of ``` fenced blocks and `inline` code spans. */
-function codeRanges(content: string): Array<[number, number]> {
+/** Fences may use backticks or tildes and can be open while a reply streams. */
+function fencedCodeRanges(content: string): Array<[number, number]> {
   const ranges: Array<[number, number]> = [];
-  let m: RegExpExecArray | null;
-  const fenced = /```[\s\S]*?```/g;
-  while ((m = fenced.exec(content)) !== null) {
-    ranges.push([m.index, m.index + m[0].length]);
+  const fence = /^ {0,3}(`{3,}|~{3,})([^\r\n]*)\r?$/gm;
+  let current: { start: number; marker: string } | undefined;
+  for (const match of content.matchAll(fence)) {
+    const [, marker, trailer] = match;
+    if (!current) {
+      if (marker[0] !== "`" || !trailer.includes("`")) {
+        current = { start: match.index, marker };
+      }
+    } else if (
+      marker[0] === current.marker[0] &&
+      marker.length >= current.marker.length &&
+      trailer.trim() === ""
+    ) {
+      ranges.push([current.start, match.index + match[0].length]);
+      current = undefined;
+    }
   }
-  const inline = /`[^`\n]+`/g;
-  while ((m = inline.exec(content)) !== null) {
-    ranges.push([m.index, m.index + m[0].length]);
-  }
+  if (current) ranges.push([current.start, content.length]);
   return ranges;
+}
+
+function codeRanges(
+  content: string,
+  fenced = fencedCodeRanges(content),
+): Array<[number, number]> {
+  return [
+    ...fenced,
+    ...Array.from(content.matchAll(/`[^`\n]+`/g), (match): [number, number] => [
+      match.index,
+      match.index + match[0].length,
+    ]),
+  ];
 }
 
 /** Char ranges of markdown link/image destinations: [label](destination). */
@@ -225,7 +247,8 @@ function mediaDedupeKey(token: MediaToken): string {
  * rendered as markdown; media segments as inline images or download chips.
  */
 export function parseMediaTokens(content: string): MediaSegment[] {
-  const code = codeRanges(content);
+  const fenced = fencedCodeRanges(content);
+  const code = codeRanges(content, fenced);
   const markdownDestinations = markdownDestinationRanges(content);
   const hits: Hit[] = [];
   let m: RegExpExecArray | null;
@@ -280,7 +303,7 @@ export function parseMediaTokens(content: string): MediaSegment[] {
     if (relativeStart < 0) continue;
     const start = m.index + relativeStart;
     const end = start + codeSpan.length;
-    if (overlaps(start, end, hits)) continue;
+    if (inCode(start, fenced) || overlaps(start, end, hits)) continue;
     const token = toToken(rawPath, true);
     if (token) {
       hits.push({
@@ -303,7 +326,7 @@ export function parseMediaTokens(content: string): MediaSegment[] {
     if (relativeStart < 0) continue;
     const start = m.index + relativeStart;
     const end = start + codeSpan.length;
-    if (overlaps(start, end, hits)) continue;
+    if (inCode(start, fenced) || overlaps(start, end, hits)) continue;
     const token = toToken(rawPath, true);
     if (token) {
       hits.push({
@@ -325,7 +348,7 @@ export function parseMediaTokens(content: string): MediaSegment[] {
     if (relativeStart < 0) continue;
     const start = m.index + relativeStart;
     const end = start + codeSpan.length;
-    if (overlaps(start, end, hits)) continue;
+    if (inCode(start, fenced) || overlaps(start, end, hits)) continue;
     const token = toToken(rawPath, true);
     if (token) {
       hits.push({

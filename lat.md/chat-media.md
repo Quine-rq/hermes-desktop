@@ -11,3 +11,7 @@ HTTP image URLs remain previews when they contain signed query parameters or fra
 HTTP(S) filenames decode percent escapes once for display and saving. Malformed escapes or decoded filename-unsafe characters retain the encoded name; local filenames and the source URL are unchanged.
 
 [[src/renderer/src/screens/Chat/mediaUtils.test.ts]] covers explicit MEDIA tokens, Markdown images, direct image descriptions, non-image URL controls, safe URL filename decoding, and local filename controls. [[src/renderer/src/components/MediaImage.lightbox.test.tsx]] verifies that image and file downloads use decoded names with the original signed source.
+
+## Artifact examples in fenced code
+
+Fenced examples remain Markdown code even when they contain MEDIA markers or inline paths styled like output labels. Both backtick and tilde fences apply, including an open fence during streaming.
