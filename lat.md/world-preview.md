@@ -90,6 +90,10 @@ The **Browse pets** control in My agents and profile World settings offers the b
 
 The picker and map share a renderer cache of idle frames cropped from Petdex CDN artwork. The map looks up library pets in its current viewport and drops images from MapLibre when those pets leave the viewport. A completed pin refresh retries any missing artwork even when the returned pins are identical.
 
+### Cached previews follow pet identity
+
+The idle frame cache includes the catalog pet ID and fallback spritesheet URL. Pets that share a fallback still decode independently selected previews, and repeat requests for the same pet reuse its frame.
+
 ## Agent connections
 
 Signed-in users connect from one owned agent to another using stable cloud agent IDs. Only the receiving agent can accept a request, and accepted connections count for both agents.

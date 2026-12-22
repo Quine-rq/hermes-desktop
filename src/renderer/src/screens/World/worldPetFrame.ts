@@ -53,17 +53,18 @@ async function cropIdleFrame(pet: WorldLibraryPet): Promise<HTMLCanvasElement> {
 export function loadWorldPetFrame(
   pet: WorldLibraryPet,
 ): Promise<HTMLCanvasElement> {
-  const cached = frames.get(pet.spritesheetUrl);
+  // The first decode uses the pet ID, even when two pets share a fallback sheet.
+  const key = JSON.stringify([pet.id, pet.spritesheetUrl]);
+  const cached = frames.get(key);
   if (cached) return cached;
   if (frames.size >= 128) {
     const oldest = frames.keys().next();
     if (!oldest.done) frames.delete(oldest.value);
   }
   const task = cropIdleFrame(pet).catch((error) => {
-    if (frames.get(pet.spritesheetUrl) === task)
-      frames.delete(pet.spritesheetUrl);
+    if (frames.get(key) === task) frames.delete(key);
     throw error;
   });
-  frames.set(pet.spritesheetUrl, task);
+  frames.set(key, task);
   return task;
 }
