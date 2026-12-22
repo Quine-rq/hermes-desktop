@@ -75,13 +75,16 @@ export function SelectMenu({
   useEffect(() => {
     if (!isOpen) return;
     const list = listRef.current;
+    if (list?.contains(document.activeElement)) return;
     const selected = list?.querySelector<HTMLButtonElement>(
       '[data-select-option][aria-selected="true"], [data-select-option][aria-pressed="true"]',
     );
     (
-      selected ?? list?.querySelector<HTMLButtonElement>("[data-select-option]")
+      selected ??
+      list?.querySelector<HTMLButtonElement>("[data-select-option]") ??
+      triggerRef.current
     )?.focus();
-  }, [isOpen]);
+  }, [isOpen, options, triggerRef]);
 
   const selected = options.find((option) => option.value === value);
   const shown = triggerLabel ?? selected?.label ?? value;

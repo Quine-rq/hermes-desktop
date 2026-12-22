@@ -112,3 +112,24 @@ describe("SelectMenu", () => {
     );
   });
 });
+
+// @lat: [[settings-select-menu#Keyboard navigation#Focus recovers when a choice disappears]]
+it("keeps focus in an open menu after the focused option is removed", () => {
+  const menu = (options: SelectMenuOption[]): React.JSX.Element => (
+    <SelectMenu
+      value="dark"
+      options={options}
+      label="Theme"
+      onSelect={() => {}}
+    />
+  );
+  const { rerender } = render(menu(OPTIONS));
+  fireEvent.click(screen.getByRole("button", { name: "Theme" }));
+  expect(screen.getByRole("option", { name: "Dark" })).toHaveFocus();
+  rerender(menu([OPTIONS[1]]));
+  expect(screen.getByRole("option", { name: "Light" })).toHaveFocus();
+  fireEvent.keyDown(screen.getByRole("option", { name: "Light" }), {
+    key: "Escape",
+  });
+  expect(screen.getByRole("button", { name: "Theme" })).toHaveFocus();
+});
