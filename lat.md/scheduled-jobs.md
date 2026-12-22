@@ -48,6 +48,10 @@ Schedule cards use `last_status` for the last run's pending or failed delivery. 
 
 An isolated v1.0.3 check seeded completed sessions and delivery outcomes in Agent's SQLite stores. The Agent route and the renderer both reflected a queued delivery settling to failed, preserving the successful execution and the independent outcomes of newer and older runs. No external delivery service was contacted.
 
+#### A confirmed outcome replaces stale running state
+
+The job summary can settle an execution before history refreshes its session row. An outcome for that exact execution replaces the stale Running badge. Other history rows retain their own state.
+
 ### Connected dashboards
 
 Local and SSH history can read the selected profile's existing authenticated dashboard without starting a process or changing the tunnel. Direct Remote retains its own authenticated request path.

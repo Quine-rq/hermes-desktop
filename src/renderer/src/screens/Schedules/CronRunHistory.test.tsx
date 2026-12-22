@@ -452,3 +452,51 @@ describe("formatRunTime", () => {
     expect(formatRunTime("not a date")).toBe("not a date");
   });
 });
+
+// @lat: [[scheduled-jobs#Run history#Execution and delivery#A confirmed outcome replaces stale running state]]
+it("replaces a stale running badge when the scheduler settles that execution", async () => {
+  mockApi({
+    listCronRuns: vi.fn().mockResolvedValue({
+      success: true,
+      runs: [
+        {
+          ...run,
+          cron_execution_id: "e1",
+          scheduler_owned: true,
+          preview: "settling",
+        },
+        {
+          ...run,
+          id: "other",
+          cron_execution_id: "e2",
+          scheduler_owned: true,
+          preview: "still running",
+        },
+      ],
+    }),
+  });
+  const { rerender } = render(<CronRunHistory jobId="job1" />);
+  const row = (preview: string): HTMLElement =>
+    screen.getByText(preview).closest("button")!;
+  await screen.findByText("settling");
+  expect(
+    within(row("settling")).getByText("schedules.runRunning"),
+  ).toBeVisible();
+
+  rerender(
+    <CronRunHistory
+      jobId="job1"
+      latestExecution={{
+        id: "e1",
+        status: "completed",
+        delivery_outcome: "delivered",
+      }}
+    />,
+  );
+  expect(
+    within(row("settling")).getByText("schedules.deliveryConfirmed"),
+  ).toBeVisible();
+  expect(
+    within(row("still running")).getByText("schedules.runRunning"),
+  ).toBeVisible();
+});

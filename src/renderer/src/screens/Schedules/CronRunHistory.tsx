@@ -37,15 +37,15 @@ function runLabel(
   run: CronRun,
   latest?: LatestExecution,
 ): keyof typeof outcomeTone | null {
-  if (run.source === "cron" && run.ended_at === null && run.scheduler_owned)
-    return "runRunning";
   const same =
     latest && run.cron_execution_id === latest.id ? latest : undefined;
   const outcome = run.execution_outcome ?? same;
-  if (!outcome)
-    return run.scheduler_owned === undefined && run.is_active
-      ? "runRunning"
-      : null;
+  if (!outcome) {
+    const schedulerRunning =
+      run.source === "cron" && run.ended_at === null && run.scheduler_owned;
+    const legacyRunning = run.scheduler_owned === undefined && run.is_active;
+    return schedulerRunning || legacyRunning ? "runRunning" : null;
+  }
   switch (outcome.status) {
     case "failed":
       return "runFailed";
