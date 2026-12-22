@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Plus,
   Trash,
@@ -58,6 +58,9 @@ function Schedules({
   const [historyJob, setHistoryJob] = useState<string | null>(null);
 
   // Create form state
+  const [createError, setCreateError] = useState("");
+  const [creating, setCreating] = useState(false);
+  const createDialogRevision = useRef(0);
   const [newName, setNewName] = useState("");
   const [newPrompt, setNewPrompt] = useState("");
   const [newDeliver, setNewDeliver] = useState("local");
@@ -91,18 +94,24 @@ function Schedules({
     loadJobs();
   }, [loadJobs]);
 
+  const dismissCreateModal = useCallback((): void => {
+    createDialogRevision.current += 1;
+    setCreateError("");
+    setShowCreate(false);
+  }, []);
+
   // Escape key to close modals
   useEffect(() => {
     if (!showCreate && !confirmDelete) return;
     function handleKeyDown(e: KeyboardEvent): void {
       if (e.key === "Escape") {
         if (confirmDelete) setConfirmDelete(null);
-        else if (showCreate) setShowCreate(false);
+        else if (showCreate) dismissCreateModal();
       }
     }
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [showCreate, confirmDelete]);
+  }, [showCreate, confirmDelete, dismissCreateModal]);
 
   function resetForm(): void {
     setNewName("");
@@ -118,7 +127,7 @@ function Schedules({
   }
 
   function closeCreateModal(): void {
-    setShowCreate(false);
+    dismissCreateModal();
     resetForm();
   }
 
@@ -149,8 +158,16 @@ function Schedules({
   }
 
   async function handleCreate(): Promise<void> {
-    if (!isScheduleValid()) return;
-    setActionInProgress("creating");
+    if (creating || !isScheduleValid()) return;
+    const revision = createDialogRevision.current;
+    const isCurrentDialog = (): boolean =>
+      createDialogRevision.current === revision;
+    const reportError = (message: string): void => {
+      if (isCurrentDialog()) setCreateError(message);
+      else setError(message);
+    };
+    setCreating(true);
+    setCreateError("");
     setError("");
     try {
       const result = await window.hermesAPI.createCronJob(
@@ -161,15 +178,15 @@ function Schedules({
         profile,
       );
       if (result.success) {
-        closeCreateModal();
+        if (isCurrentDialog()) closeCreateModal();
         await loadJobs();
       } else {
-        setError(result.error || localizeDefinition("Failed to create job"));
+        reportError(result.error || localizeDefinition("Failed to create job"));
       }
     } catch {
-      setError(localizeDefinition("Failed to create job"));
+      reportError(localizeDefinition("Failed to create job"));
     } finally {
-      setActionInProgress(null);
+      setCreating(false);
     }
   }
 
@@ -450,6 +467,11 @@ function Schedules({
                 </div>
               </div>
             </div>
+            {createError && (
+              <div className="schedules-card-error" role="alert">
+                {createError}
+              </div>
+            )}
             <div className="schedules-modal-footer">
               <button className="btn btn-secondary" onClick={closeCreateModal}>
                 {t("common.cancel")}
@@ -457,11 +479,9 @@ function Schedules({
               <button
                 className="btn btn-primary"
                 onClick={handleCreate}
-                disabled={!isScheduleValid() || actionInProgress === "creating"}
+                disabled={!isScheduleValid() || creating}
               >
-                {actionInProgress === "creating"
-                  ? t("schedules.creating")
-                  : t("schedules.create")}
+                {creating ? t("schedules.creating") : t("schedules.create")}
               </button>
             </div>
           </div>

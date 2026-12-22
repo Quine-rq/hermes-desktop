@@ -4,6 +4,12 @@ The Schedules screen presents Hermes cron jobs consistently across local files, 
 
 Jobs explicitly marked `completed` keep that terminal state even though Hermes also disables them. Other disabled jobs are normalized as paused by [[src/main/cronjobs.ts#listCronJobs]]. Named-profile SSH lists use [[src/main/cronjobs.ts#parseCronListOutput]] and mark completed jobs disabled too, so active-only lists exclude terminal jobs across transports.
 
+## Create dialog feedback
+
+The schedule editor displays create errors beside its actions and keeps the draft available for retry. The creation result belongs to the dialog that submitted it.
+
+If the user dismisses the editor before a reply, success still refreshes the list and failure stays visible on the Schedules page. Neither result clears or closes a newly opened draft.
+
 ## Remote dashboard requests
 
 Direct remote schedules use the shared OAuth or token boundary and the selected profile. Legacy gateway fallback keeps the original connection and credentials, with named profiles routed through the gateway profile prefix.
