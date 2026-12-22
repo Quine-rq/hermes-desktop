@@ -21,7 +21,11 @@ export function ScheduleInbox({
     setOpening(true);
     setOpenError(false);
     try {
-      if (await openSession(item.session_id)) await inbox.actions?.read(item);
+      if (await openSession(item.session_id)) {
+        await inbox.actions?.read(item);
+      } else {
+        setOpenError(true);
+      }
     } catch {
       setOpenError(true);
     } finally {

@@ -76,6 +76,10 @@ The named SSH profile travels with the list request. Results from the previous p
 
 Reading a delivery writes the Agent session watermark for the named profile. An older list response cannot restore the unread count once the Agent confirms the write.
 
+### Refused resume remains visible
+
+When a conversation cannot be resumed, Inbox shows the open failure and leaves the delivery unread. It re-enables the row so the user can retry.
+
 ### Unsupported gateway
 
 A standalone Agent that refuses the Inbox method leaves the Inbox entry and delivery target hidden.
