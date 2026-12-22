@@ -510,3 +510,28 @@ describe("fixLegacyToolsetName", () => {
     expect(entry.to).toBe("hermes-cli");
   });
 });
+
+// @lat: [[config-health-navigation#Legacy alias below a YAML comment]]
+it("repairs a legacy toolset after an unindented YAML comment", async () => {
+  const original = [
+    "toolsets:",
+    "- web",
+    "# A comment does not end the YAML sequence",
+    '- "hermes" # legacy alias',
+    "platform_toolsets:",
+    "  cli:",
+    "  - hermes",
+    "",
+  ].join("\n");
+  writeConfig(original);
+  const { checkLegacyToolsetName, fixLegacyToolsetName } =
+    await freshHealth(TEST_DIR);
+  expect(checkLegacyToolsetName().map((issue) => issue.code)).toEqual([
+    "LEGACY_TOOLSET_NAME",
+  ]);
+  expect(fixLegacyToolsetName().ok).toBe(true);
+  expect(readFileSync(join(TEST_DIR, "config.yaml"), "utf-8")).toBe(
+    original.replace('"hermes"', '"hermes-cli"'),
+  );
+  expect(checkLegacyToolsetName()).toEqual([]);
+});

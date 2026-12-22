@@ -942,8 +942,8 @@ function checkLegacyToolsetName(profile?: string): ConfigHealthIssue[] {
 /**
  * Scan the top-level `toolsets:` block for a literal `- hermes` entry
  * (the legacy alias). Returns true on the first match. Indentation-
- * aware: stops at the first top-level (non-indented) line after the
- * `toolsets:` header. Tolerates quoted forms (`- "hermes"`, `- 'hermes'`)
+ * aware: stops at the next top-level key after the `toolsets:` header.
+ * Unindented comments do not end the sequence. Tolerates quoted forms (`- "hermes"`, `- 'hermes'`)
  * and trailing comments.
  *
  * Does NOT match `hermes-cli` / `hermes-telegram` / `hermes-discord` /
@@ -962,7 +962,7 @@ function findLegacyToolsetEntry(content: string): boolean {
     // that ISN'T a list item. YAML allows `- foo` at zero indent under
     // a parent key (and that's what `hermes setup` actually writes), so
     // a line starting with `-` is still part of the block.
-    if (/^[^\s-]/.test(line) && line.trim() !== "") {
+    if (/^[^\s#-]/.test(line) && line.trim() !== "") {
       inToolsets = false;
       continue;
     }
@@ -1007,7 +1007,7 @@ function fixLegacyToolsetName(profile?: string): {
       }
       if (inToolsets) {
         // Same un-indent-but-not-list-item exit rule as the parser.
-        if (/^[^\s-]/.test(line) && line.trim() !== "") {
+        if (/^[^\s#-]/.test(line) && line.trim() !== "") {
           inToolsets = false;
           out.push(line);
           continue;

@@ -38,3 +38,7 @@ Leaving the pane suppresses obsolete component state updates. A successful mutat
 ## Audit request deduplication
 
 Audit retries cannot overlap and fixes are disabled until the audit completes.
+
+## Legacy alias below a YAML comment
+
+The audit and rewrite continue through unindented YAML comments in the top-level toolsets sequence. They preserve the comment, the quote style and values under other keys.
