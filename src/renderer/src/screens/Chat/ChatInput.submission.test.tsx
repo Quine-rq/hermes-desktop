@@ -74,6 +74,47 @@ async function attach(
   });
 }
 
+// @lat: [[chat-input#Add menu#File picker stays ready during import]]
+it("releases the file picker before either of two same-file reads completes", async () => {
+  const { input } = fixture(vi.fn());
+  const picker =
+    input.parentElement!.querySelector<HTMLInputElement>('input[type="file"]')!;
+  const file = new File(["file payload"], "reselected.txt", {
+    type: "text/plain",
+  });
+  const resetPicker = vi.spyOn(picker, "value", "set");
+  const startRead = FileReader.prototype.readAsText;
+  const pendingReads: Array<() => void> = [];
+  const readText = vi
+    .spyOn(FileReader.prototype, "readAsText")
+    .mockImplementation(function (this: FileReader, blob, encoding) {
+      pendingReads.push(() => startRead.call(this, blob, encoding));
+    });
+
+  try {
+    fireEvent.change(picker, { target: { files: [file] } });
+    expect(resetPicker).toHaveBeenCalledExactlyOnceWith("");
+    expect(pendingReads).toHaveLength(1);
+
+    fireEvent.change(picker, { target: { files: [file] } });
+    expect(resetPicker).toHaveBeenCalledTimes(2);
+    expect(pendingReads).toHaveLength(2);
+
+    await act(async () => {
+      pendingReads.forEach((finish) => finish());
+    });
+    await waitFor(() => {
+      expect(
+        screen.getAllByRole("button", { name: "Remove reselected.txt" }),
+      ).toHaveLength(2);
+    });
+    expect(resetPicker).toHaveBeenCalledTimes(2);
+  } finally {
+    readText.mockRestore();
+    resetPicker.mockRestore();
+  }
+});
+
 function reorderHandle(name: string): HTMLElement {
   return screen.getByRole("button", { name: `chat.reorderAttachment ${name}` });
 }

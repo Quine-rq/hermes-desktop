@@ -32,6 +32,10 @@ The first toolbar button opens a two-item menu above the composer. Attach Files 
 
 Opening the menu leaves the file chooser closed. Arrow keys move focus, Escape returns focus to the button and an outside click dismisses the menu without changing the draft.
 
+### File picker stays ready during import
+
+The composer copies the selected files and clears the picker before reading them. Selecting the same file again can trigger a new selection while an earlier read is still pending.
+
 ### Folder access during replies
 
 Only Attach Files is disabled during generation. Focus stays in the menu when the reply ends, and recent paths and the folder chooser remain available.

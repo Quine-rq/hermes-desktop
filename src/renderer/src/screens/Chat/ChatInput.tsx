@@ -627,14 +627,15 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
       void ingestFiles(files);
     }
 
-    async function handleFileInputChange(
+    function handleFileInputChange(
       e: React.ChangeEvent<HTMLInputElement>,
-    ): Promise<void> {
-      const files = e.target.files;
-      if (!files || files.length === 0) return;
-      await ingestFiles(files);
-      // Reset so the same file can be picked again later
-      if (fileInputRef.current) fileInputRef.current.value = "";
+    ): void {
+      const picker = e.currentTarget;
+      const files = Array.from(picker.files ?? []);
+      if (files.length === 0) return;
+      // Release the selection before an asynchronous import starts.
+      picker.value = "";
+      void ingestFiles(files);
     }
 
     function removeAttachment(id: string): void {
