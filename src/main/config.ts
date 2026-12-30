@@ -701,7 +701,7 @@ function appendDirectNestedYamlValue(
       if (!indented) break;
       if (childIndent === null) {
         if (
-          !/^(?:[a-zA-Z_][a-zA-Z0-9_-]*|"(?:\\.|[^"\\])*"|'(?:''|[^'])*')[ \t]*:/.test(
+          !/^(?:<<|[a-zA-Z_][a-zA-Z0-9_-]*|"(?:\\.|[^"\\])*"|'(?:''|[^'])*')[ \t]*:/.test(
             trimmed,
           )
         )

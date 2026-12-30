@@ -481,6 +481,8 @@ Use the sidebar gear, then repeat with Cmd/Ctrl + comma and the chat command. Re
 
 ### Configuration health and updates
 
+- [ ] **SET-31** In a disposable Local profile, begin the `network` block with a YAML merge key supplying `timeout: 20`. Open **Settings → Connection → Network**, enter a proxy and save. Verify saving succeeds, the proxy is readable and the merged timeout and source layout survive. Repeat with an anchor alias, a merge sequence, nondefault indentation and CRLF. Reopen settings to verify persistence.
+
 - [ ] **SET-12** Open Chat with clean, info-only, warning and error configurations. Expect a banner only for warnings or errors. Compare counts and worst severity. Dismiss, reopen on the same audit, then run a new audit with the issue present. Only the new report should resurface.
 - [ ] **SET-13** On a configured test profile lacking an API server key, choose **SET NOW**. Check blank Save is disabled, try typing then Cancel. Reopen and use Auto-generate, then Save. Repeat with a manual dummy value and Enter on a fresh copy. Verify the warning clears after recheck. Do not capture the visible key.
 - [ ] **SET-14** Click **Show details**. Check one About & Updates dialog scoped to the warning profile. Review issue codes, locations, severity, messages and fix descriptions. Re-run audit while loading, on failure and after recovery. Check explicit clean status through `/settings diagnose` and the quiet clean state in ordinary About.

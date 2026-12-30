@@ -54,6 +54,34 @@ describe("quoted config round trips", () => {
 });
 
 describe("safe nested scalar insertion", () => {
+  // @lat: [[provider-setup#Direct nested setting insertion#Leading YAML merge keys]]
+  it.each([
+    "network:\n  <<: {timeout: 20}\nother: true\n",
+    "defaults: &defaults {timeout: 20}\nnetwork:\n  <<: *defaults\nother: true\n",
+    "defaults: &defaults {timeout: 20}\nnetwork:\n    <<: [*defaults, {retries: 3}]\nother: true\n",
+    "network:\r\n  <<: {timeout: 20}\r\nother: true\r\n",
+  ])(
+    "preserves merged settings when adding a direct child: %j",
+    async (before) => {
+      writeFileSync(join(TEST_DIR, "config.yaml"), before);
+      const original = load(before) as Record<string, unknown> & {
+        network: Record<string, unknown>;
+      };
+      const { getConfigValue, setConfigValue } =
+        await importConfigWithHome(TEST_DIR);
+
+      setConfigValue("network.proxy", "http://localhost:8080");
+
+      const after = readFileSync(join(TEST_DIR, "config.yaml"), "utf8");
+      expect(load(after)).toEqual({
+        ...original,
+        network: { ...original.network, proxy: "http://localhost:8080" },
+      });
+      expect(getConfigValue("network.proxy")).toBe("http://localhost:8080");
+      expect(after.replace(/^[ \t]+proxy:[^\r\n]*\r?\n/m, "")).toBe(before);
+    },
+  );
+
   it.each([
     "network: {}\nother: true\n",
     "network: {} # keep\r\nother: true\r\n",

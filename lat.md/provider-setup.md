@@ -419,6 +419,12 @@ The config reader and writer recognize a leading UTF-8 byte order mark. Adding a
 
 The regression opens the saved file with both the YAML parser and the desktop configuration reader and verifies that UTF-8 markers, comments and CRLF remain intact. An existing parent found by the parser is never appended again when its key spelling cannot be edited in place.
 
+### Leading YAML merge keys
+
+A valid mapping may begin with `<<:`. Inserting a missing direct setting follows that entry's indentation and preserves merged values, aliases, comments and line endings.
+
+The regression reads and writes actual config files through the production configuration API and checks inline mappings, anchor aliases, merge sequences and CRLF.
+
 ## MartLLM provider preset
 
 MartLLM is an optional paid OpenAI-compatible gateway preset, with a dedicated API-key field and model discovery. One key reaches text, image, video and speech models.
